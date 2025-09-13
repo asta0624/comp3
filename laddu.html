@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindWell - Mental Health Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/date-fns@2.29.3/index.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">🧠 MindWell</h1>
+                <nav class="nav">
+                    <button class="nav-btn active" data-tab="dashboard">Dashboard</button>
+                    <button class="nav-btn" data-tab="checkin">Check-in</button>
+                    <button class="nav-btn" data-tab="trends">Trends</button>
+                    <button class="nav-btn" data-tab="games">Games</button>
+                    <button class="nav-btn" data-tab="recommendations">Wellness</button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Tab -->
+            <div class="tab-content active" id="dashboard">
+                <div class="dashboard-grid">
+                    <div class="card welcome-card">
+                        <h2>Welcome back! 👋</h2>
+                        <p id="welcome-message">How are you feeling today?</p>
+                        <button class="btn-primary" onclick="switchTab('checkin')">Quick Check-in</button>
+                    </div>
+                    
+                    <div class="card stats-card">
+                        <h3>Your Stats</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-number" id="streak-count">0</span>
+                                <span class="stat-label">Day Streak</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="avg-mood">0</span>
+                                <span class="stat-label">Avg Mood</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="total-checkins">0</span>
+                                <span class="stat-label">Check-ins</span>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="card recent-activity">
+                        <h3>Recent Activity</h3>
+                        <div id="recent-entries"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trends Tab -->
+            <div class="tab-content" id="trends">
+                <div class="trends-container">
+                    <div class="card">
+                        <h2>📈 Mood Trends & Analytics</h2>
+                        
+                        <div class="trends-grid">
+                            <div class="trend-card large-chart">
+                                <h3>📈 Mood Journey (30 Days)</h3>
+                                <canvas id="moodTrendChart"></canvas>
+                            </div>
+                            
+                            <div class="trend-card">
+                                <h3>📊 Weekly Comparison</h3>
+                                <canvas id="weeklyComparisonChart"></canvas>
+                            </div>
+                            
+                            <div class="trend-card">
+                                <h3>🗓️ Monthly View</h3>
+                                <canvas id="monthlyOverviewChart"></canvas>
+                            </div>
+                            
+                            <div class="trend-card">
+                                <h3>🎯 Mood Distribution</h3>
+                                <canvas id="moodDistributionChart"></canvas>
+                            </div>
+                            
+                            <div class="trend-card stats-summary">
+                                <h3>📋 Quick Stats</h3>
+                                <div class="trend-stats">
+                                    <div class="trend-stat">
+                                        <span class="trend-value" id="trend-direction">📈</span>
+                                        <span class="trend-label">Trend</span>
+                                    </div>
+                                    <div class="trend-stat">
+                                        <span class="trend-value" id="best-day">Mon</span>
+                                        <span class="trend-label">Best Day</span>
+                                    </div>
+                                    <div class="trend-stat">
+                                        <span class="trend-value" id="mood-variance">Low</span>
+                                        <span class="trend-label">Stability</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="trend-card insights-summary">
+                                <h3>💡 Smart Insights</h3>
+                                <div id="trend-insights">
+                                    <p>Complete more check-ins to unlock personalized insights.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Check-in Tab -->
+            <div class="tab-content" id="checkin">
+                <div class="checkin-container">
+                    <div class="card checkin-card">
+                        <h2>Daily Mood Check-in</h2>
+                        <p class="checkin-date" id="checkin-date"></p>
+                        
+                        <div class="mood-selector">
+                            <h3>How are you feeling today?</h3>
+                            <div class="mood-options">
+                                <button class="mood-btn" data-mood="1" data-emoji="😢">
+                                    <span class="mood-emoji">😢</span>
+                                    <span class="mood-label">Very Sad</span>
+                                </button>
+                                <button class="mood-btn" data-mood="2" data-emoji="😔">
+                                    <span class="mood-emoji">😔</span>
+                                    <span class="mood-label">Sad</span>
+                                </button>
+                                <button class="mood-btn" data-mood="3" data-emoji="😐">
+                                    <span class="mood-emoji">😐</span>
+                                    <span class="mood-label">Neutral</span>
+                                </button>
+                                <button class="mood-btn" data-mood="4" data-emoji="😊">
+                                    <span class="mood-emoji">😊</span>
+                                    <span class="mood-label">Happy</span>
+                                </button>
+                                <button class="mood-btn" data-mood="5" data-emoji="😄">
+                                    <span class="mood-emoji">😄</span>
+                                    <span class="mood-label">Very Happy</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="journal-section">
+                            <h3>What's on your mind? (Optional)</h3>
+                            <textarea id="journal-entry" placeholder="Share your thoughts, feelings, or what happened today..."></textarea>
+                            <div class="sentiment-analysis" id="sentiment-result"></div>
+                        </div>
+
+                        <div class="activities-section">
+                            <h3>Activities Today</h3>
+                            <div class="activity-tags">
+                                <button class="activity-tag" data-activity="exercise">🏃‍♂️ Exercise</button>
+                                <button class="activity-tag" data-activity="meditation">🧘‍♀️ Meditation</button>
+                                <button class="activity-tag" data-activity="socializing">👥 Socializing</button>
+                                <button class="activity-tag" data-activity="work">💼 Work</button>
+                                <button class="activity-tag" data-activity="hobbies">🎨 Hobbies</button>
+                                <button class="activity-tag" data-activity="nature">🌳 Nature</button>
+                                <button class="activity-tag" data-activity="sleep">😴 Good Sleep</button>
+                                <button class="activity-tag" data-activity="reading">📚 Reading</button>
+                            </div>
+                        </div>
+
+                        <button class="btn-primary btn-large" id="submit-checkin">Submit Check-in</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Games Tab -->
+            <div class="tab-content" id="games">
+                <div class="games-container">
+                    <div class="card">
+                        <h2>🎮 Wellness Games</h2>
+                        <p>Interactive activities to help you relax, focus, and improve your mental wellbeing.</p>
+                        
+                        <div class="games-grid">
+                            <!-- Breathing Exercise Game -->
+                            <div class="game-card">
+                                <div class="game-icon">🫁</div>
+                                <h3>Breathing Exercise</h3>
+                                <p>Guided breathing patterns to reduce stress and anxiety</p>
+                                <button class="btn-game" onclick="startBreathingGame()">Start Breathing</button>
+                                <div class="breathing-game" id="breathing-game" style="display: none;">
+                                    <div class="breathing-circle" id="breathing-circle"></div>
+                                    <div class="breathing-text" id="breathing-text">Get Ready...</div>
+                                    <div class="breathing-controls">
+                                        <button class="btn-secondary" onclick="stopBreathingGame()">Stop</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Memory Game -->
+                            <div class="game-card">
+                                <div class="game-icon">🧩</div>
+                                <h3>Memory Match</h3>
+                                <p>Improve focus and cognitive function with this memory game</p>
+                                <button class="btn-game" onclick="startMemoryGame()">Play Memory</button>
+                                <div class="memory-game" id="memory-game" style="display: none;">
+                                    <div class="memory-board" id="memory-board"></div>
+                                    <div class="memory-stats">
+                                        <span>Moves: <span id="memory-moves">0</span></span>
+                                        <span>Matches: <span id="memory-matches">0</span></span>
+                                    </div>
+                                    <button class="btn-secondary" onclick="resetMemoryGame()">Reset</button>
+                                </div>
+                            </div>
+
+                            <!-- Color Therapy -->
+                            <div class="game-card">
+                                <div class="game-icon">🌈</div>
+                                <h3>Color Therapy</h3>
+                                <p>Relax with soothing colors and gradients</p>
+                                <button class="btn-game" onclick="startColorTherapy()">Start Colors</button>
+                                <div class="color-therapy" id="color-therapy" style="display: none;">
+                                    <div class="color-canvas" id="color-canvas"></div>
+                                    <div class="color-controls">
+                                        <button class="btn-secondary" onclick="changeColorTheme()">Change Theme</button>
+                                        <button class="btn-secondary" onclick="stopColorTherapy()">Stop</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mindful Clicking -->
+                            <div class="game-card">
+                                <div class="game-icon">🎯</div>
+                                <h3>Mindful Clicking</h3>
+                                <p>Simple clicking meditation to clear your mind</p>
+                                <button class="btn-game" onclick="startMindfulClicking()">Start Clicking</button>
+                                <div class="mindful-clicking" id="mindful-clicking" style="display: none;">
+                                    <div class="click-area" id="click-area">
+                                        <div class="click-counter">Clicks: <span id="click-count">0</span></div>
+                                        <div class="click-target" id="click-target">Click Me</div>
+                                    </div>
+                                    <button class="btn-secondary" onclick="stopMindfulClicking()">Stop</button>
+                                </div>
+                            </div>
+
+                            <!-- Zen Garden -->
+                            <div class="game-card">
+                                <div class="game-icon">🪨</div>
+                                <h3>Digital Zen Garden</h3>
+                                <p>Create patterns in sand for meditation</p>
+                                <button class="btn-game" onclick="startZenGarden()">Enter Garden</button>
+                                <div class="zen-garden" id="zen-garden" style="display: none;">
+                                    <canvas id="zen-canvas" width="300" height="200"></canvas>
+                                    <div class="zen-controls">
+                                        <button class="btn-secondary" onclick="clearZenGarden()">Clear</button>
+                                        <button class="btn-secondary" onclick="stopZenGarden()">Exit</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Gratitude Bubbles -->
+                            <div class="game-card">
+                                <div class="game-icon">💭</div>
+                                <h3>Gratitude Bubbles</h3>
+                                <p>Pop bubbles while thinking of things you're grateful for</p>
+                                <button class="btn-game" onclick="startGratitudeBubbles()">Pop Bubbles</button>
+                                <div class="gratitude-bubbles" id="gratitude-bubbles" style="display: none;">
+                                    <div class="bubbles-container" id="bubbles-container"></div>
+                                    <div class="gratitude-prompt" id="gratitude-prompt">Think of something you're grateful for...</div>
+                                    <button class="btn-secondary" onclick="stopGratitudeBubbles()">Stop</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations Tab -->
+            <div class="tab-content" id="recommendations">
+                <div class="wellness-hero">
+                    <div class="hero-content">
+                        <h1>✨ Your Wellness Journey</h1>
+                        <p>Discover personalized resources and tools to enhance your mental wellbeing</p>
+                        <div class="wellness-stats">
+                            <div class="stat-item">
+                                <div class="stat-icon">🎯</div>
+                                <div class="stat-text">
+                                    <span class="stat-number" id="wellness-streak">0</span>
+                                    <span class="stat-label">Day Streak</span>
+                                </div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-icon">📈</div>
+                                <div class="stat-text">
+                                    <span class="stat-number" id="wellness-progress">0</span>
+                                    <span class="stat-label">Activities</span>
+                                </div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-icon">💎</div>
+                                <div class="stat-text">
+                                    <span class="stat-number" id="wellness-level">1</span>
+                                    <span class="stat-label">Level</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recommendations-container">
+                    <div class="wellness-section">
+                        <div class="section-header">
+                            <h2>🎯 Personalized for You</h2>
+                            <p>Based on your mood patterns and activities</p>
+                        </div>
+                        <div class="recommendations-card">
+                            <div id="recommendations-list"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="wellness-section">
+                        <div class="section-header">
+                            <h2>🌟 Wellness Toolkit</h2>
+                            <p>Essential resources for your mental health journey</p>
+                        </div>
+                        <div class="wellness-grid">
+                            <div class="wellness-card mindfulness">
+                                <div class="card-header">
+                                    <div class="card-icon">🧘‍♀️</div>
+                                    <div class="card-badge">Popular</div>
+                                </div>
+                                <h3>Mindfulness & Meditation</h3>
+                                <p>Reduce stress and improve focus with guided meditation practices</p>
+                                <div class="card-features">
+                                    <span class="feature">• 5-minute sessions</span>
+                                    <span class="feature">• Breathing exercises</span>
+                                    <span class="feature">• Body scan techniques</span>
+                                </div>
+                                <button class="btn-wellness" onclick="startWellnessActivity('mindfulness')">
+                                    <span>Start Session</span>
+                                    <div class="btn-arrow">→</div>
+                                </button>
+                            </div>
+
+                            <div class="wellness-card exercise">
+                                <div class="card-header">
+                                    <div class="card-icon">🏃‍♂️</div>
+                                    <div class="card-badge">Energizing</div>
+                                </div>
+                                <h3>Movement & Exercise</h3>
+                                <p>Boost your mood and energy with physical activities tailored to your level</p>
+                                <div class="card-features">
+                                    <span class="feature">• Quick workouts</span>
+                                    <span class="feature">• Yoga routines</span>
+                                    <span class="feature">• Walking plans</span>
+                                </div>
+                                <button class="btn-wellness" onclick="startWellnessActivity('exercise')">
+                                    <span>Get Moving</span>
+                                    <div class="btn-arrow">→</div>
+                                </button>
+                            </div>
+
+                            <div class="wellness-card sleep">
+                                <div class="card-header">
+                                    <div class="card-icon">😴</div>
+                                    <div class="card-badge">Restful</div>
+                                </div>
+                                <h3>Sleep Optimization</h3>
+                                <p>Improve your sleep quality with proven techniques and bedtime routines</p>
+                                <div class="card-features">
+                                    <span class="feature">• Sleep hygiene tips</span>
+                                    <span class="feature">• Relaxation sounds</span>
+                                    <span class="feature">• Bedtime stories</span>
+                                </div>
+                                <button class="btn-wellness" onclick="startWellnessActivity('sleep')">
+                                    <span>Sleep Better</span>
+                                    <div class="btn-arrow">→</div>
+                                </button>
+                            </div>
+
+                            <div class="wellness-card nutrition">
+                                <div class="card-header">
+                                    <div class="card-icon">🍎</div>
+                                    <div class="card-badge">Nourishing</div>
+                                </div>
+                                <h3>Mindful Nutrition</h3>
+                                <p>Discover how nutrition impacts your mental health and mood</p>
+                                <div class="card-features">
+                                    <span class="feature">• Mood-boosting foods</span>
+                                    <span class="feature">• Meal planning</span>
+                                    <span class="feature">• Hydration tracking</span>
+                                </div>
+                                <button class="btn-wellness" onclick="startWellnessActivity('nutrition')">
+                                    <span>Explore Nutrition</span>
+                                    <div class="btn-arrow">→</div>
+                                </button>
+                            </div>
+
+                            <div class="wellness-card social">
+                                <div class="card-header">
+                                    <div class="card-icon">👥</div>
+                                    <div class="card-badge">Connecting</div>
+                                </div>
+                                <h3>Social Wellness</h3>
+                                <p>Build meaningful connections and strengthen your support network</p>
+                                <div class="card-features">
+                                    <span class="feature">• Communication tips</span>
+                                    <span class="feature">• Relationship building</span>
+                                    <span class="feature">• Community resources</span>
+                                </div>
+                                <button class="btn-wellness" onclick="startWellnessActivity('social')">
+                                    <span>Connect</span>
+                                    <div class="btn-arrow">→</div>
+                                </button>
+                            </div>
+
+                            <div class="wellness-card creativity">
+                                <div class="card-header">
+                                    <div class="card-icon">🎨</div>
+                                    <div class="card-badge">Creative</div>
+                                </div>
+                                <h3>Creative Expression</h3>
+                                <p>Express yourself through art, music, and creative activities</p>
+                                <div class="card-features">
+                                    <span class="feature">• Art therapy</span>
+                                    <span class="feature">• Music therapy</span>
+                                    <span class="feature">• Creative writing</span>
+                                </div>
+                                <button class="btn-wellness" onclick="startWellnessActivity('creativity')">
+                                    <span>Create</span>
+                                    <div class="btn-arrow">→</div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="wellness-section">
+                        <div class="section-header">
+                            <h2>📚 Quick Tips</h2>
+                            <p>Daily wellness wisdom</p>
+                        </div>
+                        <div class="tips-container">
+                            <div class="tip-card" id="daily-tip">
+                                <div class="tip-icon">💡</div>
+                                <div class="tip-content">
+                                    <h4>Today's Wellness Tip</h4>
+                                    <p id="tip-text">Take three deep breaths before starting any stressful task.</p>
+                                </div>
+                                <button class="tip-refresh" onclick="getNewTip()">🔄</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Chatbox -->
+    <div class="chatbox-container" id="chatbox-container">
+        <div class="chatbox-toggle" id="chatbox-toggle" onclick="toggleChatbox()">
+            <div class="chat-icon">💬</div>
+            <div class="chat-pulse"></div>
+        </div>
+        
+        <div class="chatbox" id="chatbox">
+            <div class="chatbox-header">
+                <div class="chat-header-info">
+                    <div class="chat-avatar">🤖</div>
+                    <div class="chat-title">
+                        <h4>MoodBot</h4>
+                        <span class="chat-status">Here to brighten your day ✨</span>
+                    </div>
+                </div>
+                <button class="chat-close" onclick="toggleChatbox()">×</button>
+            </div>
+            
+            <div class="chatbox-messages" id="chatbox-messages">
+                <div class="message bot-message">
+                    <div class="message-avatar">🤖</div>
+                    <div class="message-content">
+                        <p>Hi there! I'm MoodBot, your personal wellness companion. How are you feeling today? 😊</p>
+                        <span class="message-time">Just now</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chatbox-input">
+                <input type="text" id="chat-input" placeholder="Share how you're feeling..." onkeypress="handleChatKeyPress(event)">
+                <button class="send-button" onclick="sendMessage()">
+                    <span class="send-icon">➤</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
